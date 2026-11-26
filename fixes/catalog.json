@@ -1,0 +1,189 @@
+[
+  {
+    "id": "disable-mpo",
+    "title": "Desativar MPO (Multi-Plane Overlay)",
+    "category": "GpuDriver",
+    "riskLevel": "RequiresReboot",
+    "requiresReboot": true,
+    "guidanceOnly": false,
+    "rationale": "O MPO do Windows DWM frequentemente provoca telas pretas, cintilacao e resets de driver de video (TDR 4101) em GPUs AMD e NVIDIA.",
+    "steps": [
+      {
+        "kind": "RegistrySet",
+        "description": "Define OverlayTestMode = 5 em HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm",
+        "registryHive": "HKLM",
+        "registrySubKey": "SOFTWARE\\Microsoft\\Windows\\Dwm",
+        "registryValueName": "OverlayTestMode",
+        "registryValueKind": "DWord",
+        "registryTargetValue": "5"
+      }
+    ]
+  },
+  {
+    "id": "set-tdr-delay",
+    "title": "Aumentar GPU TdrDelay para 10 segundos",
+    "category": "GpuDriver",
+    "riskLevel": "RequiresReboot",
+    "requiresReboot": true,
+    "guidanceOnly": false,
+    "rationale": "Amplia o tempo limite antes que o Windows reinicie o driver de video durante picos de compilacao de shaders ou transientes.",
+    "steps": [
+      {
+        "kind": "RegistrySet",
+        "description": "Define TdrDelay = 10 em HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+        "registryHive": "HKLM",
+        "registrySubKey": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+        "registryValueName": "TdrDelay",
+        "registryValueKind": "DWord",
+        "registryTargetValue": "10"
+      }
+    ]
+  },
+  {
+    "id": "disable-ulps-amd",
+    "title": "Desativar AMD ULPS (Ultra Low Power State)",
+    "category": "GpuDriver",
+    "riskLevel": "RequiresReboot",
+    "requiresReboot": true,
+    "guidanceOnly": false,
+    "rationale": "Evita congelamentos e telas pretas na transicao entre modo de baixo consumo e carga grafica em placas AMD Radeon.",
+    "steps": [
+      {
+        "kind": "PowerShellCommand",
+        "description": "Define EnableUlps = 0 nas subchaves do adaptador de video AMD",
+        "powerShellApply": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\\d+$' } | ForEach-Object { if (Get-ItemProperty -Path $_.PSPath -Name EnableUlps -ErrorAction SilentlyContinue) { Set-ItemProperty -Path $_.PSPath -Name EnableUlps -Value 0 -Type DWord } }",
+        "powerShellRollback": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\\d+$' } | ForEach-Object { if (Get-ItemProperty -Path $_.PSPath -Name EnableUlps -ErrorAction SilentlyContinue) { Set-ItemProperty -Path $_.PSPath -Name EnableUlps -Value 1 -Type DWord } }"
+      }
+    ]
+  },
+  {
+    "id": "clear-shader-cache",
+    "title": "Limpar Caches de Shader (DirectX / NVIDIA / AMD)",
+    "category": "GpuDriver",
+    "riskLevel": "Low",
+    "requiresReboot": false,
+    "guidanceOnly": false,
+    "rationale": "Shaders corrompidos apos atualizacao de driver ou crash anterior podem causar fechamentos imediatos em jogos DX12/Vulkan.",
+    "steps": [
+      {
+        "kind": "PowerShellCommand",
+        "description": "Remove arquivos temporarios de cache D3DSCache, NVIDIA DXCache e AMD DxCache",
+        "powerShellApply": "$paths = @(\"$env:LOCALAPPDATA\\D3DSCache\", \"$env:LOCALAPPDATA\\NVIDIA\\DXCache\", \"$env:LOCALAPPDATA\\AMD\\DxCache\"); foreach ($p in $paths) { if (Test-Path $p) { Remove-Item \"$p\\*\" -Recurse -Force -ErrorAction SilentlyContinue } }",
+        "powerShellRollback": "Write-Output 'Cache de shaders sera reconstruido automaticamente pelos jogos/drivers.'"
+      }
+    ]
+  },
+  {
+    "id": "toggle-hags",
+    "title": "Desativar Agendamento de GPU Acelerado por Hardware (HAGS)",
+    "category": "GpuDriver",
+    "riskLevel": "RequiresReboot",
+    "requiresReboot": true,
+    "guidanceOnly": false,
+    "rationale": "Em algumas combinacoes de driver e jogos DX12, desativar o HAGS reduz travamentos e quedas de driver.",
+    "steps": [
+      {
+        "kind": "RegistrySet",
+        "description": "Define HwSchMode = 1 (Desativado) em GraphicsDrivers",
+        "registryHive": "HKLM",
+        "registrySubKey": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+        "registryValueName": "HwSchMode",
+        "registryValueKind": "DWord",
+        "registryTargetValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "disable-pcie-aspm",
+    "title": "Desativar Economia de Energia PCIe (ASPM)",
+    "category": "StorageNvme",
+    "riskLevel": "Low",
+    "requiresReboot": false,
+    "guidanceOnly": false,
+    "rationale": "Elimina estados agressivos de economia do barramento PCIe que provocam erros WHEA 17 e desconexoes de GPU ou SSD NVMe.",
+    "steps": [
+      {
+        "kind": "PowerShellCommand",
+        "description": "Define PCI Express Link State Power Management como Desligado no plano ativo",
+        "powerShellApply": "powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PCIEXPRESS ASPM 0; powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_PCIEXPRESS ASPM 0; powercfg /SETACTIVE SCHEME_CURRENT",
+        "powerShellRollback": "powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PCIEXPRESS ASPM 1; powercfg /SETACTIVE SCHEME_CURRENT"
+      }
+    ]
+  },
+  {
+    "id": "disable-fast-startup",
+    "title": "Desativar Inicializacao Rapida do Windows (Fast Startup)",
+    "category": "OsConfiguration",
+    "riskLevel": "Medium",
+    "requiresReboot": false,
+    "guidanceOnly": false,
+    "rationale": "Garante reinicializacao completa do kernel e dos drivers entre desligamentos, evitando estados corrompidos persistentes.",
+    "steps": [
+      {
+        "kind": "RegistrySet",
+        "description": "Define HiberbootEnabled = 0 em Session Manager\\Power",
+        "registryHive": "HKLM",
+        "registrySubKey": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+        "registryValueName": "HiberbootEnabled",
+        "registryValueKind": "DWord",
+        "registryTargetValue": "0"
+      }
+    ]
+  },
+  {
+    "id": "enable-small-minidump",
+    "title": "Habilitar Gravacao de Small Memory Dump (.dmp)",
+    "category": "OsConfiguration",
+    "riskLevel": "RequiresReboot",
+    "requiresReboot": true,
+    "guidanceOnly": false,
+    "rationale": "Permite que o Windows gere arquivos em C:\\Windows\\Minidump para identificar o driver exato em futuros BSODs.",
+    "steps": [
+      {
+        "kind": "RegistrySet",
+        "description": "Define CrashDumpEnabled = 3 (Small Memory Dump) em CrashControl",
+        "registryHive": "HKLM",
+        "registrySubKey": "SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+        "registryValueName": "CrashDumpEnabled",
+        "registryValueKind": "DWord",
+        "registryTargetValue": "3"
+      }
+    ]
+  },
+  {
+    "id": "repair-dism-sfc",
+    "title": "Reparar Integridade do Windows (DISM + SFC)",
+    "category": "OsConfiguration",
+    "riskLevel": "Medium",
+    "requiresReboot": true,
+    "guidanceOnly": false,
+    "rationale": "Verifica e restaura arquivos de sistema e componentes corrompidos apos desligamentos subitos.",
+    "steps": [
+      {
+        "kind": "PowerShellCommand",
+        "description": "Executa DISM /RestoreHealth e sfc /scannow",
+        "powerShellApply": "DISM /Online /Cleanup-Image /RestoreHealth; sfc /scannow",
+        "powerShellRollback": "Write-Output 'Reparo de integridade de sistema nao requer reversao.'"
+      }
+    ]
+  },
+  {
+    "id": "psu-hardware-checklist",
+    "title": "Checklist Fisico de Fonte (PSU) & BIOS (Somente Orientacao)",
+    "category": "PowerSupply",
+    "riskLevel": "Low",
+    "requiresReboot": false,
+    "guidanceOnly": true,
+    "rationale": "Problemas eletricos de fonte, cabos ou overclock instavel na BIOS exigem verificacao fisica e ajustes manuais seguros.",
+    "steps": [
+      {
+        "kind": "GuidanceOnly",
+        "description": "Use cabos PCIe independentes vindos da fonte (sem splitter/daisy-chain) e confirme encaixe total do conector 24-pin, EPS 8-pin e 12VHPWR."
+      },
+      {
+        "kind": "GuidanceOnly",
+        "description": "Na BIOS, desative temporariamente XMP/EXPO e PBO/undervolt para isolar se os crashes desaparecem em especificacao stock."
+      }
+    ]
+  }
+]
