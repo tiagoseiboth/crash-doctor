@@ -1,0 +1,129 @@
+[
+  {
+    "id": "gpu-tdr-instability",
+    "title": "Instabilidade de Driver de Video / TDR (GPU)",
+    "category": "GpuDriver",
+    "baseWeight": 45,
+    "summary": "O driver de video deixou de responder e foi reiniciado pelo Windows (TDR) ou gerou BugCheck grafico.",
+    "eventIds": [4101, 278, 279, 281],
+    "providerContains": ["Display", "nvlddmkm", "amdkmdag", "igdkmd"],
+    "bugcheckPrefixes": ["0x116", "0x117", "0x119"],
+    "configKeys": ["mpo_status", "tdr_delay", "amd_ulps", "hags_status"],
+    "suggestedFixIds": ["disable-mpo", "set-tdr-delay", "clear-shader-cache", "disable-ulps-amd"],
+    "hardwareGuidance": [
+      "Verifique cabos de alimentacao PCIe individuais na GPU (evite adaptadores ou daisy-chain).",
+      "Teste reduzir leve overclock/undervolt de GPU ou memoria VRAM."
+    ]
+  },
+  {
+    "id": "cpu-whea-instability",
+    "title": "Erro de Hardware no Processador (WHEA / Cache / Vcore)",
+    "category": "CpuOcWhea",
+    "baseWeight": 55,
+    "summary": "O subsistema WHEA registrou falhas corrigidas ou fatais de nucleo/cache de CPU.",
+    "eventIds": [18, 19, 20, 46, 292],
+    "providerContains": ["WHEA-Logger"],
+    "bugcheckPrefixes": ["0x124"],
+    "configKeys": [],
+    "suggestedFixIds": ["disable-fast-startup", "repair-dism-sfc"],
+    "hardwareGuidance": [
+      "Reverta Curve Optimizer (PBO) negativo, undervolt ou overclock de CPU na BIOS para testar estabilidade em stock.",
+      "Atualize a BIOS/AGESA/Microcode da placa-mae."
+    ]
+  },
+  {
+    "id": "pcie-whea-bus",
+    "title": "Erro no Barramento PCIe (WHEA 17 — GPU / NVMe / Chipset)",
+    "category": "CpuOcWhea",
+    "baseWeight": 50,
+    "summary": "Erros WHEA 17 indicam falha de comunicacao no barramento PCIe (GPU, SSD NVMe ou gerenciamento ASPM).",
+    "eventIds": [17],
+    "providerContains": ["WHEA-Logger"],
+    "bugcheckPrefixes": [],
+    "configKeys": ["pcie_aspm"],
+    "suggestedFixIds": ["disable-pcie-aspm"],
+    "hardwareGuidance": [
+      "Reencaixe GPU e SSD NVMe no slot principal e verifique se cabos riser PCIe estao causando perda de sinal.",
+      "Na BIOS, teste fixar PCIe Link Speed de Auto para Gen4/Gen3 temporariamente."
+    ]
+  },
+  {
+    "id": "ram-memory-instability",
+    "title": "Instabilidade de Memoria RAM / XMP / EXPO",
+    "category": "MemoryRam",
+    "baseWeight": 50,
+    "summary": "Codigos de parada ou configuracao de modulos mistos sugerem instabilidade na memoria RAM ou controlador IMC.",
+    "eventIds": [10, 26, 80],
+    "providerContains": [],
+    "bugcheckPrefixes": ["0x1A", "0xA", "0x50", "0x3B"],
+    "configKeys": ["ram_mixed_modules"],
+    "suggestedFixIds": ["repair-dism-sfc", "enable-small-minidump"],
+    "hardwareGuidance": [
+      "Desative temporariamente o perfil XMP/EXPO na BIOS para testar na velocidade base JEDEC.",
+      "Teste um modulo de RAM por vez nos slots recomendados (A2/B2) e execute MemTest86."
+    ]
+  },
+  {
+    "id": "storage-nvme-errors",
+    "title": "Falha ou Reset de Controlador de Armazenamento (NVMe / SSD)",
+    "category": "StorageNvme",
+    "baseWeight": 52,
+    "summary": "Eventos de reset de disco/stornvme ou contadores SMART nao corrigidos podem causar travamentos e BSODs.",
+    "eventIds": [11, 51, 129, 153],
+    "providerContains": ["stornvme", "Disk", "Ntfs", "volmgr"],
+    "bugcheckPrefixes": ["0x7A", "0xEF"],
+    "configKeys": ["storage_smart_errors", "pcie_aspm"],
+    "suggestedFixIds": ["disable-pcie-aspm", "repair-dism-sfc"],
+    "hardwareGuidance": [
+      "Verifique temperatura do SSD NVMe, firmware atualizado do fabricante e cabos SATA/alimentacao.",
+      "Faca backup imediato caso haja erros SMART fisicos nao corrigidos."
+    ]
+  },
+  {
+    "id": "thermal-vrm-throttling",
+    "title": "Superaquecimento de CPU, GPU Hotspot ou VRM",
+    "category": "ThermalVrm",
+    "baseWeight": 45,
+    "summary": "Temperaturas extremas detectadas na telemetria podem acionar protecao termica (OTP) e desligamento subito.",
+    "eventIds": [],
+    "providerContains": [],
+    "bugcheckPrefixes": [],
+    "configKeys": [],
+    "minCpuTempC": 92.0,
+    "minGpuHotspotTempC": 102.0,
+    "minVrmTempC": 100.0,
+    "suggestedFixIds": [],
+    "hardwareGuidance": [
+      "Verifique fluxo de ar do gabinete, curva de ventoinhas, bomba do water cooler e pasta termica.",
+      "Reduza limites de potencia (PPT/PL1/PL2) se o VRM estiver acima de 100°C."
+    ]
+  },
+  {
+    "id": "anticheat-driver-conflict",
+    "title": "Driver de Kernel Incompativel com Anti-Cheat (Vanguard / FACEIT)",
+    "category": "OsConfiguration",
+    "baseWeight": 60,
+    "summary": "Drivers de monitoramento antigos ou bloqueados (WinRing0/PawnIO) estao ativos e geram conflito com anti-cheats.",
+    "eventIds": [],
+    "providerContains": ["AntiCheatAudit"],
+    "bugcheckPrefixes": [],
+    "configKeys": ["anticheat_flagged_driver"],
+    "suggestedFixIds": [],
+    "hardwareGuidance": [
+      "Feche utilitarios de controle de ventoinha/RGB que utilizam WinRing0 ou PawnIO antes de iniciar jogos com FACEIT AC ou Vanguard."
+    ]
+  },
+  {
+    "id": "missing-minidump-config",
+    "title": "Sistema Sem Gravacao de Minidumps (.dmp)",
+    "category": "OsConfiguration",
+    "baseWeight": 40,
+    "summary": "O Pagefile ou CrashDumpEnabled esta desativado, impedindo o Windows de registrar causas de Tela Azul.",
+    "eventIds": [],
+    "providerContains": [],
+    "bugcheckPrefixes": [],
+    "configKeys": ["crash_dump_config"],
+    "suggestedFixIds": ["enable-small-minidump"],
+    "hardwareGuidance": []
+  }
+]
