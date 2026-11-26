@@ -12,6 +12,11 @@
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\rules\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="rules" />
+    <Content Include="..\..\fixes\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="fixes" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CrashDoctor.Core\CrashDoctor.Core.csproj" />
