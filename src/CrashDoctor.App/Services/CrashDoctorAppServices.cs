@@ -19,6 +19,7 @@ public sealed class CrashDoctorAppServices : IAsyncDisposable
     public string DatabasePath { get; }
     public string RollbackDirectory { get; }
     public SensorAggregator Sensors { get; }
+    public TelemetrySample? LastLiveSample { get; private set; }
     public SqliteTelemetryStore TelemetryStore { get; }
     public BlackBoxRecorderService Recorder { get; }
     public RemediationManager Remediation { get; }
@@ -66,6 +67,7 @@ public sealed class CrashDoctorAppServices : IAsyncDisposable
         var dumpRes = await dumpTask;
         var cfgRes = await cfgTask;
         var liveSample = await liveSampleTask;
+        LastLiveSample = liveSample;
         var history = await historyTask;
 
         var allEvents = new List<CrashEvent>();
@@ -82,7 +84,11 @@ public sealed class CrashDoctorAppServices : IAsyncDisposable
             new(evRes.CollectorName, evRes.Availability, evRes.Data.Count, evRes.DiagnosticNote, evRes.Duration),
             new(werRes.CollectorName, werRes.Availability, werRes.Data.Count, werRes.DiagnosticNote, werRes.Duration),
             new(dumpRes.CollectorName, dumpRes.Availability, dumpRes.Data.Count, dumpRes.DiagnosticNote, dumpRes.Duration),
-            new(cfgRes.CollectorName, cfgRes.Availability, cfgRes.Data.ConfigAudit.Count, cfgRes.DiagnosticNote, cfgRes.Duration)
+            new(cfgRes.CollectorName, cfgRes.Availability, cfgRes.Data.ConfigAudit.Count, cfgRes.DiagnosticNote, cfgRes.Duration),
+            new("Sensores User-Mode (HWiNFO/GPU/WMI)",
+                liveSample.RawReadings.Count > 0 ? CollectorAvailability.Ok : CollectorAvailability.Unavailable,
+                liveSample.RawReadings.Count,
+                Sensors.GetStatusSummary())
         };
 
         var ruleEngine = DeclarativeRuleEngine.LoadFromFile(RulesPath);

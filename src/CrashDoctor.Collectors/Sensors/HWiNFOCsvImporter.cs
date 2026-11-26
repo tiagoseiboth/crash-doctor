@@ -33,17 +33,19 @@ public static class HWiNFOCsvImporter
         var idxDate = FindColumn(headers, "Date");
         var idxTime = FindColumn(headers, "Time");
         var idxCpuTemp = FindColumnAny(headers, "CPU (Tctl/Tdie)", "CPU Package", "Core Max", "CPU Temperature");
-        var idxCpuPower = FindColumnAny(headers, "CPU Package Power", "CPU PPT");
-        var idxCpuLoad = FindColumnAny(headers, "Total CPU Usage", "CPU Usage");
-        var idxGpuEdge = FindColumnAny(headers, "GPU Temperature", "GPU Core Temperature");
-        var idxGpuHotspot = FindColumnAny(headers, "GPU Hot Spot", "GPU Hotspot");
-        var idxGpuPower = FindColumnAny(headers, "GPU Power", "GPU Chip Power", "Total System Power");
-        var idxGpuLoad = FindColumnAny(headers, "GPU Core Load", "GPU Utilization");
-        var idxVrmTemp = FindColumnAny(headers, "VRM", "VR MOS", "VR VOUT");
-        var idx12V = FindExactRailColumn(headers, "+12V");
-        var idx5V = FindExactRailColumn(headers, "+5V");
+        var idxCpuPower = FindColumnAny(headers, "CPU Package Power", "CPU PPT", "Potência total da CPU");
+        var idxCpuLoad = FindColumnAny(headers, "Total CPU Usage", "Uso total da CPU", "CPU Usage");
+        var idxGpuEdge = FindColumnAny(headers, "GPU Temperature", "Temperatura GPU", "GPU Core Temperature");
+        var idxGpuHotspot = FindColumnAny(headers, "GPU Hot Spot", "GPU Hotspot", "ponto quente");
+        var idxGpuPower = FindColumnAny(headers, "Total Board Power", "Total Graphics Power", "GPU Power", "GPU Chip Power", "Total System Power");
+        var idxGpuLoad = FindColumnAny(headers, "GPU Utilization", "GPU Core Load", "Utilização de GPU");
+        var idxVrmTemp = FindColumnAny(headers, "VRM", "VR MOS", "VR VOUT", "GPU VR VDDC");
+        var idx12V = FindExactRailColumn(headers, "+12V", "SOC");
+        if (idx12V < 0) idx12V = FindExactRailColumn(headers, "+12V");
+        var idx5V = FindExactRailColumn(headers, "+5V", "SB");
         var idx3V3 = FindExactRailColumn(headers, "+3.3V", "+3.3VSB");
-        var idxGpu12V = FindColumnAny(headers, "16-pin HVPWR Voltage", "12VHPWR", "PCIe +12V", "8-pin");
+        if (idx3V3 < 0) idx3V3 = FindColumnAny(headers, "3VCC", "AVCC3", "3VSB");
+        var idxGpu12V = FindColumnAny(headers, "16-pin HVPWR Voltage", "12VHPWR", "PCIe +12V", "+12V SOC Input", "8-pin");
 
         string? line;
         while ((line = reader.ReadLine()) is not null)

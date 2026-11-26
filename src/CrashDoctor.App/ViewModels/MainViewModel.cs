@@ -53,6 +53,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             Overview.UpdateFromReport(report);
             Timeline.UpdateFromReport(report);
             Remediation.UpdateRecommendations(report);
+            if (_services.LastLiveSample is not null)
+                PsuStress.ApplySample(_services.LastLiveSample);
             StatusText = $"Varredura concluida: {report.Hypotheses.Count} hipoteses | {report.TimelineClusters.Count} clusters de eventos.";
         }
         catch (Exception ex)

@@ -86,7 +86,7 @@ public sealed partial class PsuStressViewModel(CrashDoctorAppServices services) 
     [RelayCommand]
     private void AbortTest() => _testCts?.Cancel();
 
-    private void ApplySample(TelemetrySample s)
+    public void ApplySample(TelemetrySample s)
     {
         Live12VText = s.Rail12V.HasValue ? $"{s.Rail12V:F3} V" : "N/D";
         Live5VText = s.Rail5V.HasValue ? $"{s.Rail5V:F3} V" : "N/D";
@@ -97,8 +97,11 @@ public sealed partial class PsuStressViewModel(CrashDoctorAppServices services) 
         LiveHotspotText = s.GpuHotspotTempC.HasValue ? $"{s.GpuHotspotTempC:F1} °C" : "N/D";
         LiveVrmTempText = s.VrmTempC.HasValue ? $"{s.VrmTempC:F1} °C" : "N/D";
 
+        if (string.IsNullOrWhiteSpace(AntiCheatBanner))
+            AntiCheatBanner = LoadVerifierRunner.DetectRunningProtectedProcesses() ?? "Nenhum jogo/anti-cheat protegido detectado em execucao.";
+
         CoverageBanner = s.HasAtxVoltageCoverage
-            ? "Cobertura ATX (+12V/+5V/+3.3V) ativa via sensores Super I/O / HWiNFO64."
-            : "Cobertura ATX indisponivel: abra o HWiNFO64 (Somente Sensores + Shared Memory) para ler +12V/+5V/+3.3V da placa-mae sem drivers de kernel.";
+            ? $"Cobertura ATX (+12V/+5V/+3.3V) ativa ({s.RawReadings.Count} sensores lidos)."
+            : $"Cobertura ATX indisponivel ({services.Sensors.GetStatusSummary()}). Abra o HWiNFO64 (Somente Sensores + Shared Memory) para ler +12V/+5V/+3.3V.";
     }
 }
