@@ -1,0 +1,36 @@
+<UserControl x:Class="CrashDoctor.App.Views.BlackBoxView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="4">
+        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Modo Caixa-Preta (Gravacao Continua Crash-Safe)" FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="Grava tensoes e temperaturas a cada 1s em SQLite WAL (synchronous=FULL) para preservar os ultimos segundos antes de um desligamento subito."
+                           Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+
+                <WrapPanel Margin="0,0,0,12">
+                    <Button Content="Iniciar Caixa-Preta" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding StartRecorderCommand}" Margin="0,0,8,0" />
+                    <Button Content="Parar Gravacao" Command="{Binding StopRecorderCommand}" Margin="0,0,8,0" />
+                    <Button Content="Minimizar para Bandeja" Command="{Binding MinimizeToTrayCommand}" Margin="0,0,8,0" />
+                    <Button Content="Importar CSV do HWiNFO64" Command="{Binding ImportHWiNFOCsvCommand}" />
+                </WrapPanel>
+
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding SamplesRecorded, StringFormat=Amostras gravadas nesta sessao: {0}}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding LastSampleText}" FontFamily="Consolas" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <TextBlock Text="Inicializacao Automatica no Logon (Tarefa Agendada Opcional)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock Text="Permite iniciar a Caixa-Preta automaticamente minimizada na bandeja ao entrar no Windows, sem instalar Windows Service."
+                           Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <WrapPanel>
+                    <TextBlock Text="{Binding IsScheduledTaskRegistered, StringFormat=Tarefa registrada no Windows: {0}}" VerticalAlignment="Center" Margin="0,0,16,0" FontWeight="SemiBold" />
+                    <Button Content="Ativar / Desativar Tarefa no Logon" Command="{Binding ToggleScheduledTaskCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,36 @@
+<UserControl x:Class="CrashDoctor.App.Views.SettingsExportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="4">
+        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Opcoes de Coleta &amp; Diagnostico Offline-First" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <WrapPanel Margin="0,0,0,10">
+                    <TextBlock Text="Janela de logs (dias):" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox ItemsSource="{Binding AvailableDays}" SelectedItem="{Binding DaysBack}" Width="80" Margin="0,0,20,0" />
+                    <CheckBox Content="Opt-in: Consultar simbolos PDB da Microsoft para stack trace (requer cdb.exe e internet)"
+                              IsChecked="{Binding AllowOnlineSymbols}" />
+                </WrapPanel>
+                <TextBlock Text="Politica Anti-Cheat: 100% User-Mode — zero drivers de kernel (.sys), zero hooks e zero handles em jogos/Vanguard/FACEIT."
+                           Foreground="{StaticResource SuccessBrush}" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <TextBlock Text="Exportacao de Laudos Tecnicos" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <DockPanel Margin="0,0,0,12">
+                    <Button Content="Escolher Pasta..." DockPanel.Dock="Right" Command="{Binding BrowseOutputFolderCommand}" Margin="8,0,0,0" />
+                    <TextBox Text="{Binding OutputDirectory}" />
+                </DockPanel>
+                <WrapPanel Margin="0,0,0,12">
+                    <Button Content="Exportar Todos (HTML + MD + JSON)" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ExportAllCommand}" Margin="0,0,8,0" />
+                    <Button Content="Somente HTML" Command="{Binding ExportHtmlCommand}" Margin="0,0,8,0" />
+                    <Button Content="Somente Markdown" Command="{Binding ExportMarkdownCommand}" Margin="0,0,8,0" />
+                    <Button Content="Somente JSON" Command="{Binding ExportJsonCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding ExportStatus}" FontFamily="Consolas" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

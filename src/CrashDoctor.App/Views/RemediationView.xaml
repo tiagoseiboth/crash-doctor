@@ -1,0 +1,85 @@
+<UserControl x:Class="CrashDoctor.App.Views.RemediationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Catalogo de Correcoes (fixes/)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <ListBox ItemsSource="{Binding Fixes}" SelectedItem="{Binding SelectedFix}"
+                         Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}"
+                         BorderBrush="{StaticResource BorderSubtleBrush}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding RiskLevel, StringFormat=Impacto: {0}}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="180" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Preview Transparente do Script &amp; Aplicacao Segura" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <CheckBox Content="Criar Ponto de Restauracao antes de aplicar" IsChecked="{Binding CreateRestorePoint}" Margin="0,0,16,0" />
+                        <Button Content="Aplicar Correcao (Com Backup)" Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding ApplySelectedFixCommand}" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <TextBox Text="{Binding SelectedFixPreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" />
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,8,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Log de Execucao" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBox Text="{Binding ExecutionLog, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11" />
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <TextBlock Text="Historico para Rollback em 1 Clique" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Content="Atualizar" DockPanel.Dock="Right" Padding="8,2" Command="{Binding RefreshSnapshotsCommand}" HorizontalAlignment="Right" />
+                        </DockPanel>
+                        <ListBox ItemsSource="{Binding Snapshots}" Background="{StaticResource BgPrimaryBrush}"
+                                 Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="2">
+                                        <Button Content="Reverter" DockPanel.Dock="Right" Padding="8,3"
+                                                Command="{Binding DataContext.RollbackSnapshotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <TextBlock Text="{Binding DisplayTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

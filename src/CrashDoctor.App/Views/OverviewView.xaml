@@ -1,0 +1,120 @@
+<UserControl x:Class="CrashDoctor.App.Views.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Diagnostico Automatizado de Crashes" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="Correlaciona Event Logs, Minidumps, WER, configuracoes de driver/energia e Caixa-Preta."
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Executar Varredura Completa"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding RunScanCommand}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <UniformGrid Columns="3" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="SISTEMA &amp; SEGURANCA" FontSize="11" Foreground="{StaticResource AccentCyanBrush}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding OsVersion}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                        <TextBlock Text="{Binding SecurityModeSummary}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="CPU &amp; MEMORIA RAM" FontSize="11" Foreground="{StaticResource AccentCyanBrush}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding CpuName}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                        <TextBlock Text="{Binding RamSummary}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="GPU &amp; BIOS" FontSize="11" Foreground="{StaticResource AccentCyanBrush}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding GpuSummary}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                        <TextBlock Text="{Binding BiosVersion}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource CardBorderStyle}" BorderBrush="{StaticResource WarningBrush}"
+                    Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Avisos de Cobertura &amp; Telemetria" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding CoverageWarnings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="#FDE68A" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Hipoteses Ranqueadas" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Hypotheses}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource BgElevatedBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Border Background="#1E3A5F" CornerRadius="4" Padding="8,2" Margin="0,0,10,0">
+                                                <TextBlock Text="{Binding ConfidencePercent, StringFormat={}{0}%}" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="0,6,0,6" />
+                                        <ItemsControl ItemsSource="{Binding Evidences}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Description, StringFormat=• {0}}" TextWrapping="Wrap" FontSize="12" Margin="4,1" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <ItemsControl ItemsSource="{Binding SuggestedFixIds}" Margin="0,8,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="{Binding StringFormat=Abrir Correcao: {0}}"
+                                                            Margin="0,0,6,4" Padding="10,4"
+                                                            Command="{Binding DataContext.OpenFixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="Status dos Coletores" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding CollectorStatuses}" MaxHeight="180">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Coletor" Binding="{Binding CollectorName}" Width="240" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Availability}" Width="110" />
+                            <DataGridTextColumn Header="Itens" Binding="{Binding Data}" Width="80" />
+                            <DataGridTextColumn Header="Observacao" Binding="{Binding DiagnosticNote}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
