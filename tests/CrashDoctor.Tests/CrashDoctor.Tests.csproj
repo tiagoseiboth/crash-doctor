@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CrashDoctor.Core\CrashDoctor.Core.csproj" />
+    <ProjectReference Include="..\..\src\CrashDoctor.Collectors\CrashDoctor.Collectors.csproj" />
+    <ProjectReference Include="..\..\src\CrashDoctor.Engine\CrashDoctor.Engine.csproj" />
+    <ProjectReference Include="..\..\src\CrashDoctor.Recorder\CrashDoctor.Recorder.csproj" />
+    <ProjectReference Include="..\..\src\CrashDoctor.Stress\CrashDoctor.Stress.csproj" />
+    <ProjectReference Include="..\..\src\CrashDoctor.Remediation\CrashDoctor.Remediation.csproj" />
+    <ProjectReference Include="..\..\src\CrashDoctor.Reports\CrashDoctor.Reports.csproj" />
+    <ProjectReference Include="..\..\src\CrashDoctor.App\CrashDoctor.App.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>

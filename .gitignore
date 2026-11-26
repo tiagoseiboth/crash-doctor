@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+smoke-out/
+*.db
+*.db-wal
+*.db-shm
+quarantine/
+rollback/
+symbols/
+.vs/
+*.user
